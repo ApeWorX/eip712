@@ -26,9 +26,9 @@ classifiers = [
 requires-python = ">=3.10,<4"
 dependencies = [
     "pydantic>=2,<3",  # NOTE: Peer of `eth-pydantic-types`
-    "eth-account>=0.11.3,<0.14",
+    "eth-account>=0.11.3,<0.15",
     "eth-pydantic-types>=0.2.4,<0.3",
-    "eth-utils>=2.3.1,<6",
+    "eth-utils>=2.3.1,<7",
 ]
 
 [project.urls]
