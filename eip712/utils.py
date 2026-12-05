@@ -1,12 +1,7 @@
-from typing import TYPE_CHECKING, Any, get_args, get_origin
+from typing import Any, TypeGuard, get_args, get_origin
 
 from eth_pydantic_types import Address, HexBytes, abi
 from pydantic import BaseModel
-
-if TYPE_CHECKING:
-    # NOTE: Added to `typing` in 3.12
-    from typing_extensions import TypeAliasType
-
 
 # NOTE: We support these type more "native" annotations
 SUPPORTED_NONABI_TYPES = {
@@ -18,7 +13,7 @@ SUPPORTED_NONABI_TYPES = {
 }
 
 
-def is_model_type(t: Any) -> bool:
+def is_model_type(t: Any) -> TypeGuard[type[BaseModel]]:
     try:
         return issubclass(t, BaseModel)
 
@@ -26,9 +21,7 @@ def is_model_type(t: Any) -> bool:
         return False
 
 
-def get_abi_type(
-    t: "type | TypeAliasType | tuple[type | TypeAliasType, Any, Any]",
-) -> str:
+def get_abi_type(t: Any) -> str:
     if isinstance(t, tuple):
         return get_abi_type(t[0])
 
