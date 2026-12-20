@@ -109,3 +109,20 @@ def test_dynamic_eip712_domain():
     Msg(a=b"", eip712_verifyingContract="0x0000000000000000000000000000000000000000")
     Msg(a=b"", eip712_chainId=1)
     Msg(a=b"", eip712_salt=b"\x00")
+
+
+def test_build_eip712_type_nested_list_of_models():
+    from pydantic import BaseModel
+    from eip712.utils import build_eip712_type
+
+    class Leaf(BaseModel):
+        name: str
+
+    class Outer(BaseModel):
+        matrix: list[list[Leaf]]
+
+    result = build_eip712_type(Outer)
+    assert result == {
+        "Outer": [{"name": "matrix", "type": "Leaf[][]"}],
+        "Leaf": [{"name": "name", "type": "string"}],
+    }
