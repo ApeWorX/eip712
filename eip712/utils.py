@@ -55,12 +55,12 @@ def build_eip712_type(cls: type[BaseModel]) -> dict:
         elif is_model_type(field_type):  # Type is `BaseModel`
             field_types.update(build_eip712_type(field_type))
 
-        elif (
-            (get_origin(field_type := field_info.annotation) is list)
-            # Inner type of `list` is `BaseModel`
-            and is_model_type(inner_type := get_args(field_type)[0])
-        ):
-            field_types.update(build_eip712_type(inner_type))
+        elif get_origin(field_type := field_info.annotation) is list:
+            inner_type = field_type
+            while get_origin(inner_type) is list:
+                inner_type = get_args(inner_type)[0]
+            if is_model_type(inner_type):
+                field_types.update(build_eip712_type(inner_type))
 
         assert field_type is not None  # mypy issue
         field_types[cls.__name__].append({"name": field, "type": get_abi_type(field_type)})
